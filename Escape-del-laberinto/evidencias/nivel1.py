@@ -138,12 +138,18 @@ def obtener_siguiente_paso_a_estrella(problema, pos_agente, pos_jugador):
         nodo = frontera.get()
 
         if problema_actual["test_objetivo"](nodo["estado"]):
-            camino = solucion(nodo)
-
-            # Devolver el estado del primer movimiento
-            if camino:
-                _, primer_paso = camino
-                return primer_paso
+            # Reconstruir la lista de coordenadas (estados) desde la meta hasta el inicio 
+            camino_coordenadas = []
+            curr = nodo 
+            while curr is not None: 
+                camino_coordenadas.append(curr["estado"]) 
+                curr = curr["padre"] 
+            camino_coordenadas.reverse() 
+            
+            # camino_coordenadas es pos_agente, camino_coordenadas[1] es el primer paso 
+            if len(camino_coordenadas) > 1: 
+                return camino_coordenadas[1]
+            return pos_agente
 
             return pos_agente
 

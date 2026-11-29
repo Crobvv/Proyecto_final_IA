@@ -1,9 +1,9 @@
 import sys
 
 # Importar las funciones de cada módulo de nivel que irán construyendo
-# from nivel1 import obtener_siguiente_paso_a_estrella
-# from nivel2 import obtener_movimiento_minimax
-# from nivel3 import turno_agente_nivel3
+from nivel1 import *
+from nivel2 import *
+from nivel3 import *
 
 
 # -------------------------------------------------------------
@@ -91,6 +91,19 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
     pos_agente = pos_inicial_agente
     muros = mapa_config["muros"]
 
+    # 1. Definir la función sucesora vinculada a los muros de este nivel 
+    def sucesor_fn_nivel(estado): 
+        return sucesor_fn(estado, muros)
+
+    # 2. Construir el objeto problema para pasar a A* y Minimax 
+    problema = { 
+        "ancho": ancho, 
+        "alto": alto, 
+        "muros": muros, 
+        "funcion_sucesora": sucesor_fn_nivel, 
+        "costo_accion": lambda e, a, es: 1 
+    }
+
     # Estado específico para Nivel 3 (patrullaje)
     idx_patrulla = 0
 
@@ -137,28 +150,25 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
         # -----------------------------------------------------
         if num_nivel == 1:
             # Nivel 1: Algoritmo A*
-            # pos_agente = obtener_siguiente_paso_a_estrella(
-            #     problema, pos_agente, pos_jugador
-            # )
-            pass
+            pos_agente = obtener_siguiente_paso_a_estrella(
+                problema, pos_agente, pos_jugador
+            )
 
         elif num_nivel == 2:
             # Nivel 2: Minimax con Poda Alfa-Beta
-            # estado_juego = {
-            #     "pos_agente": pos_agente,
-            #     "pos_jugador": pos_jugador
-            # }
-            # pos_agente = obtener_movimiento_minimax(
-            #     estado_juego, problema, profundidad_max=4
-            # )
-            pass
+            estado_juego = {
+                "pos_agente": pos_agente,
+                "pos_jugador": pos_jugador
+            }
+            pos_agente = obtener_movimiento_minimax(
+                estado_juego, problema, profundidad_max=4
+            )
 
         elif num_nivel == 3:
             # Nivel 3: Agente Lógico (Patrullaje + Inferencia)
-            # pos_agente, idx_patrulla = turno_agente_nivel3(
-            #     pos_agente, idx_patrulla, pos_jugador, muros
-            # )
-            pass
+            pos_agente, idx_patrulla = turno_agente_nivel3(
+                pos_agente, idx_patrulla, pos_jugador, muros
+            )
 
         # Comprobar si el agente capturó al jugador
         if pos_agente == pos_jugador:
@@ -178,11 +188,34 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
 # -------------------------------------------------------------
 def ejecutar_videojuego():
 
-    # Definición de obstáculos según IA-PF.pdf para los 3 niveles
+    # Definición correcta de obstáculos según el Anexo de IA-PF.pdf
     escenarios = {
-        1: {"pos_agente": (8, 9), "muros": set()},  # Cargar muros del Nivel 1
-        2: {"pos_agente": (7, 9), "muros": set()},  # Cargar muros del Nivel 2
-        3: {"pos_agente": (8, 9), "muros": set()}   # Cargar muros del Nivel 3
+        1: {
+            "pos_agente": (8, 10),
+            "muros": {
+                (5, 10), (6, 9), (3, 8), (7, 7), (4, 6),
+                (6, 5), (7, 5), (3, 4), (4, 4), (7, 3),
+                (4, 2), (7, 2), (4, 1)
+            }
+        },
+        2: {
+            "pos_agente": (7, 10),
+            "muros": {
+                (2, 9), (3, 9), (7, 9), (4, 8), (7, 8),
+                (2, 7), (4, 7), (2, 6), (6, 6), (7, 6),
+                (4, 5), (1, 4), (2, 4), (4, 4), (6, 4),
+                (7, 4), (8, 4), (4, 3), (2, 2), (3, 2),
+                (6, 2), (9, 2), (6, 1)
+            }
+        },
+        3: {
+            "pos_agente": (8, 9),
+            "muros": {
+                (7, 10), (7, 9), (5, 8), (7, 7), (4, 6),
+                (6, 5), (2, 4), (3, 4), (6, 4), (6, 3),
+                (3, 2), (4, 2)
+            }
+        }
     }
 
     print("==========================================")
