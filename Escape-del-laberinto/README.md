@@ -5,32 +5,33 @@
 Videojuego por turnos desarrollado en Python para el proyecto final de Inteligencia Artificial.
 
 ## Integrantes
-- Integrante 1
-- Integrante 2
-- Integrante 3
+- Carlos Roberto Vázquez Villegas
+- Leonardo González García
 
 ## Requisitos
-- Python (versión por definir).
-- Dependencias indicadas en requirements.txt.
+- Python 3.10 o superior.
+- Dependencias indicadas en `requirements.txt` (`pygame`).
 
 ## Instalación
-Clonar el repositorio y preparar el entorno de Python.
+1. Clonar el repositorio.
+2. Instalar dependencias.
+    ```bash
+    pip install -r requirements.txt
 
 ## Ejecución
 ```bash
-python videojuego.py
+python src/escape_laberinto.py
 ```
 
 ## Estructura del proyecto
-- videojuego.py: código fuente del videojuego.
-- documentacion/: descripción e informe técnico.
-- material_apoyo/: actividades y notebooks.
-- evidencias/: pruebas de ejecución.
-- seguimiento/: pendientes y acuerdos.
+- documentacion/: Descripción, consignas de la práctica e informe técnico en LaTex (.tex y .pdf).
+- material_apoyo/: Actividades, cuadernos de trabajo (notebook/) y ejercicios.
+- evidencias/: Capturas de pantalla e imágenes de los 3 niveles.
+- seguimiento/: Pendientes y acuerdos de colaboración.
+- src/: Código fuente del videojuego (escape_laberinto.py y módulos de IA).
 
 ## Entregables
 - Código fuente.
 - Instrucciones de ejecución.
-- Informe técnico.
-- Evidencias de los tres niveles.
-
+- Informe técnico redactado en LaTex.
+- Evidencias visuales de los tres niveles.

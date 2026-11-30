@@ -4,7 +4,12 @@ venv/
 
 # Archivos temporales de Python
 __pycache__/
-*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+
+# Archivos locales de estado del juego
+record.txt
 
 # Jupyter
 .ipynb_checkpoints/
@@ -12,6 +17,8 @@ __pycache__/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
 
 # Archivos sensibles
 .env

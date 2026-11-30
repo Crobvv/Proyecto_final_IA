@@ -1,28 +1,27 @@
-
 # Pendientes del proyecto
 
 ## 1. Organización
-- [ ] Organizar material de apoyo.
-- [ ] Definir versión de Python.
-- [ ] Definir dependencias.
+- [x] Organizar material de apoyo.
+- [x] Definir versión de Python (3.12.1).
+- [x] Definir dependencias (`requirements.txt` con Pygame).
 
 ## 2. Desarrollo
-- [ ] Desarrollar entorno del videojuego.
-- [ ] Implementar agente A*.
-- [ ] Implementar agente Minimax.
-- [ ] Implementar agente lógico.
-- [ ] Desarrollar interfaz.
-- [ ] Integrar los tres niveles.
+- [x] Desarrollar entorno del videojuego.
+- [x] Implementar agente A*.
+- [x] Implementar agente Minimax.
+- [x] Implementar agente lógico.
+- [x] Desarrollar interfaz en Pygame.
+- [x] Integrar los tres niveles.
 
 ## 3. Pruebas
-- [ ] Probar nivel 1.
-- [ ] Probar nivel 2.
-- [ ] Probar nivel 3.
-- [ ] Comprobar las reglas del videojuego.
+- [x] Probar nivel 1.
+- [x] Probar nivel 2.
+- [x] Probar nivel 3.
+- [x] Comprobar las reglas del videojuego.
 
 ## 4. Documentación
-- [ ] Elaborar informe LaTeX.
-- [ ] Documentar dependencias.
+- [/] Elaborar informe LaTeX (en proceso de redacción final).
+- [x] Documentar dependencias.
 - [ ] Elaborar instrucciones de ejecución.
-- [ ] Guardar evidencias.
+- [ ] Guardar evidencias (capturas de pantalla en `evidencias/imagenes/`).
 - [ ] Revisar entregables finales.
