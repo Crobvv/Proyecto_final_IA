@@ -7,7 +7,7 @@
 #
 # Autores:
 # - Carlos Roberto Vázquez Villegas
-# - (colocar nombre)
+# - Leonardo González García
 #
 # Descripción:
 # Implementa un Agente Basado en Conocimiento con Lógica Proposicional. El
@@ -57,7 +57,7 @@ def comprobar_tv(BC, alfa, simbolos, modelo):
 # ------------------------------------------------------------------------------
 
 # Ruta fija de patrullaje cíclico para el guardián en la esquina del laberinto
-RUTA_PATRULLA = [(8, 9), (9, 9), (9, 8), (8, 8)]
+RUTA_PATRULLA = [(8, 9), (9, 9), (9, 8), (8, 8), (8, 9)]
 
 # Calcula las casillas vecinas transitables dentro del tablero de 10x10 evitando muros
 def casillas_adyacentes(pos, ancho=10, alto=10, muros=None):
@@ -83,7 +83,7 @@ def inferir_movimiento_captura(pos_agente, sensores, muros):
     adyacentes = casillas_adyacentes(pos_agente, muros=muros)
     detectadas = [c for c in adyacentes if c in sensores]
 
-    # Si no hay celdas cubiertas por los sensores del agente, no hay inferencia posibl
+    # Si no hay celdas cubiertas por los sensores del agente, no hay inferencia posible
     if not detectadas:
         return None
 

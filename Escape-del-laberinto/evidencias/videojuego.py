@@ -7,7 +7,7 @@
 #
 # Autores:
 # - Carlos Roberto Vázquez Villegas
-# - (colocar nombre)
+# - Leonardo González García
 #
 # Descripción:
 # Organiza la ejecución por turnos de los 3 niveles del juego en un tablero de
