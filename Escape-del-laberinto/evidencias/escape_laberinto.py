@@ -9,7 +9,7 @@ import pygame
 try:
     from nivel1 import obtener_siguiente_paso_a_estrella, sucesor_fn
     from nivel2 import obtener_movimiento_minimax
-    from nivel3_1 import turno_agente_nivel3
+    from nivel3 import turno_agente_nivel3
 except ImportError as e:
     print(f"Error al importar módulos IA: {e}")
     sys.exit(1)
@@ -317,9 +317,9 @@ class Laberinto:
                 estado, problema, profundidad_max=4)
         elif self.nivel == 3:
             estado3 = "PATRULLA"
-            self.pos_agente, self.idx_patrulla, estado3 = turno_agente_nivel3(
+            self.pos_agente, self.idx_patrulla = turno_agente_nivel3(
                 self.pos_agente, self.idx_patrulla,
-                self.pos_jugador, self.muros, "PATRULLA")
+                self.pos_jugador, self.muros)
 
     def _capturado(self):
         """No cierra: muestra pantalla y permite reiniciar."""
