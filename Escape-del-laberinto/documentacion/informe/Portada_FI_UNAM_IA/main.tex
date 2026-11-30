@@ -1,0 +1,78 @@
+\documentclass{report}
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+% Configura los márgenes para que los logos se expandan bien hacia los extremos de la hoja
+\usepackage[letterpaper, margin=2cm]{geometry} 
+
+\begin{document}
+    \begin{titlepage}
+        \centering
+        
+        % ==================================================================
+        % ENCABEZADO INSTITUCIONAL (LOGOS GRANDES Y HACIA LOS EXTREMOS)
+        % ==================================================================
+        % Escudo Izquierdo (Facultad de Ingeniería)
+        \begin{minipage}{0.22\textwidth}
+            \centering
+            % Reemplaza 'logo_fi' por el nombre de tu archivo de imagen
+            \includegraphics[width=\textwidth]{logo_unam.png} 
+        \end{minipage}
+        \hfill
+        % Texto Central 
+        \begin{minipage}{0.54\textwidth}
+            \centering
+            {\bfseries\LARGE UNIVERSIDAD NACIONAL \\ AUTÓNOMA DE MÉXICO \par}
+            \vspace{0.4cm}
+            {\scshape\LARGE Facultad de Ingenier\'ia \par}
+        \end{minipage}
+        \hfill
+        % Escudo Derecho (UNAM)
+        \begin{minipage}{0.18\textwidth}
+            \centering
+            % Reemplaza 'logo_unam' por el nombre de tu archivo de imagen
+            \includegraphics[width=\textwidth]{logo_fiunam.png} 
+        \end{minipage}
+        
+        % Línea divisoria horizontal decorativa (estilo FI-UNAM)
+        \vspace{0.5cm}
+        \hrule height 1.5pt
+        \vspace{1.5cm}
+        
+        % ==================================================================
+        % DATOS DE LA MATERIA Y CURSO
+        % ==================================================================
+        {\bfseries\Huge Inteligencia Artificial \par}
+        \vspace{0.6cm}
+        {\LARGE Grupo 01 \par}
+        \vspace{0.4cm}
+        {\LARGE Semestre 2027-1 \par}
+        
+        \vspace{3.5cm}
+        
+        % ==================================================================
+        % INFORMACIÓN DEL PROYECTO Y ENTREGA
+        % ==================================================================
+        {\scshape\huge Proyecto Final:} \\
+        \vspace{0.5cm}
+        {\scshape\huge Escape del laberinto}
+        
+        \vfill % Empuja el bloque del alumno y fecha hacia la parte inferior
+        
+        % ==================================================================
+        % DATOS DEL ALUMNO Y FECHA
+        % ==================================================================
+        {\LARGE\textbf{Alumnos:} \par}
+        \vspace{0.1cm}
+        {\LARGE \par}
+        {\LARGE G\'onzalez Garc\'ia Leonardo \par}
+        {\LARGE V\'azquez Villegas Carlos Roberto \par}
+        
+        \vspace{1cm}
+        
+        {\LARGE\textbf{Fecha de entrega:} \par}
+        \vspace{0.1cm}
+        {\LARGE Lunes 30 de noviembre de 2026 \par}
+        
+    \end{titlepage}
+\end{document}
