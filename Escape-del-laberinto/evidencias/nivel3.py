@@ -57,7 +57,7 @@ def comprobar_tv(BC, alfa, simbolos, modelo):
 # ------------------------------------------------------------------------------
 
 # Ruta fija de patrullaje cíclico para el guardián en la esquina del laberinto
-RUTA_PATRULLA = [(8, 9), (9, 9), (9, 8), (8, 8), (8, 9)]
+RUTA_PATRULLA = [(8, 9), (9, 9), (9, 8), (8, 8)]
 
 # Calcula las casillas vecinas transitables dentro del tablero de 10x10 evitando muros
 def casillas_adyacentes(pos, ancho=10, alto=10, muros=None):
