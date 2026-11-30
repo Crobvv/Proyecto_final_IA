@@ -1,19 +1,33 @@
-import sys
+# ==============================================================================
+# Universidad Nacional Autónoma de México
+# Facultad de Ingeniería - Ingeniería en Computación
+# Inteligencia Artificial - Grupo 01
+#
+# Nombre: videojuego.py - Integración del proyecto final "Escape del laberinto"
+#
+# Autores:
+# - Carlos Roberto Vázquez Villegas
+# - (colocar nombre)
+#
+# Descripción:
+# Organiza la ejecución por turnos de los 3 niveles del juego en un tablero de
+# 10x10 celdas:
+#   - Nivel 1: Agente perseguidor con Búsqueda A* (nivel1.py)
+#   - Nivel 2: Agente perseguidor con Búsqueda Adversarial con Minimax (nivel2.py)
+#   - Nivel 3: Agente guardián basado en Conocimiento Lógico (nivel3.py)
+# ==============================================================================
 
-# Importar las funciones de cada módulo de nivel que irán construyendo
+# Importamos los módulos desarrollados para cada nivel del videjuego
 from nivel1 import *
 from nivel2 import *
 from nivel3 import *
 
+# ------------------------------------------------------------------------------
+# 1. VISUALIZACIÓN EN CONSOLA
+# ------------------------------------------------------------------------------
 
-# -------------------------------------------------------------
-# 1. DIBUJO Y VISUALIZACIÓN EN CONSOLA (ASCII)
-# -------------------------------------------------------------
+# Imprime el tablero 10x10 en consola: (1,1) es la esquina inferior izquierda y (10,10) la superior derecha 
 def mostrar_tablero(ancho, alto, pos_jugador, pos_agente, pos_meta, muros):
-    """
-    Imprime el tablero de 10x10 en consola.
-    (1,1) es la esquina inferior izquierda y (10,10) la superior derecha.
-    """
     print("\n" + "=" * 25)
 
     for y in range(alto, 0, -1):
@@ -39,14 +53,11 @@ def mostrar_tablero(ancho, alto, pos_jugador, pos_agente, pos_meta, muros):
 
     print("=" * 25)
 
-
-# -------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # 2. CONTROL DEL JUGADOR HUMANO
-# -------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# Solicita la dirección al usuario (W/A/S/D) y valida que el movimiento sea legal
 def obtener_movimiento_jugador(pos_jugador, ancho, alto, muros):
-    """
-    Solicita la dirección al usuario y valida que el movimiento sea legal.
-    """
     movimientos = {
         'w': (0, 1),   # Arriba
         's': (0, -1),  # Abajo
@@ -65,7 +76,7 @@ def obtener_movimiento_jugador(pos_jugador, ancho, alto, muros):
             dx, dy = movimientos[entrada]
             nueva_pos = (x + dx, y + dy)
 
-            # Validar límites del tablero 10x10 y que no sea un muro
+            # Validamos límites del tablero 10x10 y que no sea un muro
             nx, ny = nueva_pos
 
             if (
@@ -79,10 +90,10 @@ def obtener_movimiento_jugador(pos_jugador, ancho, alto, muros):
         else:
             print("Tecla no válida. Usa W, A, S o D.")
 
-
-# -------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # 3. BUCLE PRINCIPAL DE UN NIVEL
-# -------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# Administra el flujo de partida por turnos para un nivel específico
 def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
     ancho = 10
     alto = 10
@@ -91,11 +102,11 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
     pos_agente = pos_inicial_agente
     muros = mapa_config["muros"]
 
-    # 1. Definir la función sucesora vinculada a los muros de este nivel 
+    # 1. Definimos la función sucesora vinculada a los muros de este nivel 
     def sucesor_fn_nivel(estado): 
         return sucesor_fn(estado, muros)
 
-    # 2. Construir el objeto problema para pasar a A* y Minimax 
+    # 2. Construimos el problema para pasarlo a A* y Minimax 
     problema = { 
         "ancho": ancho, 
         "alto": alto, 
@@ -127,7 +138,7 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
             pos_jugador, ancho, alto, muros
         )
 
-        # Comprobar si el jugador llegó a la meta
+        # Comprobamos si el jugador llegó a la meta
         if pos_jugador == pos_meta:
             mostrar_tablero(
                 ancho, alto, pos_jugador, pos_agente, pos_meta, muros
@@ -135,7 +146,7 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
             print(f"\n¡Felicidades! Has superado el Nivel {num_nivel}.")
             return True
 
-        # Comprobar si el jugador se movió a la celda del agente (suicidio/captura)
+        # Comprobamos si el jugador se movió a la celda del agente (suicidio/captura)
         if pos_jugador == pos_agente:
             mostrar_tablero(
                 ancho, alto, pos_jugador, pos_agente, pos_meta, muros
@@ -170,7 +181,7 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
                 pos_agente, idx_patrulla, pos_jugador, muros
             )
 
-        # Comprobar si el agente capturó al jugador
+        # Comprobamos si el agente capturó al jugador
         if pos_agente == pos_jugador:
             mostrar_tablero(
                 ancho, alto, pos_jugador, pos_agente, pos_meta, muros
@@ -182,10 +193,11 @@ def jugar_nivel(num_nivel, pos_inicial_agente, mapa_config):
 
         turno += 1
 
-
-# -------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # 4. SECUENCIA CONSECUTIVA DEL JUEGO
-# -------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+# Define los escenarios y ejecuta la secuencia fija de los tres niveles
 def ejecutar_videojuego():
 
     # Definición correcta de obstáculos según el Anexo de IA-PF.pdf
@@ -238,6 +250,6 @@ def ejecutar_videojuego():
         "\n¡HAS COMPLETADO LOS TRES NIVELES CONSECUTIVAMENTE! ¡VICTORIA TOTAL!"
     )
 
-
+# Punto de entrada para ejecutar el videojuego desde consola
 if __name__ == "__main__":
     ejecutar_videojuego()
