@@ -20,8 +20,8 @@
 - [x] Comprobar las reglas del videojuego.
 
 ## 4. Documentación
-- [/] Elaborar informe LaTeX (en proceso de redacción final).
+- [X] Elaborar informe LaTeX (en proceso de redacción final).
 - [x] Documentar dependencias.
-- [ ] Elaborar instrucciones de ejecución.
-- [ ] Guardar evidencias (capturas de pantalla en `evidencias/imagenes/`).
-- [ ] Revisar entregables finales.
+- [X] Elaborar instrucciones de ejecución.
+- [X] Guardar evidencias (capturas de pantalla en `evidencias/imagenes/`).
+- [X] Revisar entregables finales.
