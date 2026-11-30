@@ -7,7 +7,7 @@
 #
 # Autores:
 # - Carlos Roberto Vázquez Villegas
-# - (colocar nombre)
+# - Leonardo González García
 #
 # Descripción:
 # Implementa el algoritmo de búsqueda informada A* sobre un entorno de tipo 
