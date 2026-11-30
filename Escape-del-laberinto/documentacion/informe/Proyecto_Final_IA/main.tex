@@ -1,0 +1,730 @@
+
+\documentclass[12pt, a4paper]{article}
+
+% --- CONFIGURACIÓN BÁSICA ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+
+% --- PAQUETES PARA CONTENIDO ---
+\usepackage{graphicx}        % Imágenes y evidencias
+\usepackage{amsmath, amssymb} % Expresiones y símbolos matemáticos
+\usepackage{xcolor}           % Colores
+\usepackage{listings}          % Código fuente Python
+
+% --- PAQUETES DE FORMATO ---
+\usepackage{microtype}        % Mejoras tipográficas
+\usepackage{fancyhdr}         % Encabezados y pies de página
+\usepackage{hyperref}         % Hipervínculos e índice interactivo
+\usepackage{float}
+\usepackage{cite}
+
+% --- CONFIGURACIÓN DE ENCABEZADOS Y PIES ---
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+
+\fancyhead[L]{Inteligencia Artificial - Proyecto Final}
+\fancyhead[R]{Semestre 2027-2}
+\fancyfoot[C]{\thepage}
+
+% --- CONFIGURACIÓN DE HIPERVÍNCULOS ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black!80!black,
+    urlcolor=black!80!black,
+    pdftitle={Proyecto Final IA},
+    pdfauthor={Carlos Roberto Vázquez Villegas}
+}
+
+% --- CONFIGURACIÓN DEL CÓDIGO FUENTE ---
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{gray},
+    frame=single,
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    backgroundcolor=\color{white}
+}
+
+\begin{document}
+\pagenumbering{roman} % Numeración romana para el índice
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+\section{Objetivo y Descripción General}
+
+\subsection{Objetivo}
+Desarrollar un videojuego por turnos en el que un jugador humano deberá atravesar
+tres laberintos mientras evita ser capturado por un agente inteligente. Cada nivel utilizará
+una técnica de inteligencia artificial estudiada durante el curso.
+
+\subsection{Descripción General}
+El proyecto consiste en la implementación de una interfaz interactiva en la que el usuario controla a un jugador que inicia su recorrido en la casilla $(1,1)$ de un tablero de $10 \times 10$ celdas y tiene como meta alcanzar la salida ubicada en $(10,10)$. El desplazamiento se realiza por turnos intercalados: el jugador humano siempre empieza primero y, tras cada movimiento que éste realice, un agente perseguidor evalúa el tablero y realiza su movimiento correspondiente. \\
+
+El jugador gana el nivel cuando alcanza la salida sin ser capturado. El agente gana cuando ocupa la misma celda que el jugador. Para completar el juego con éxito, el jugador debe superar de manera consecutiva tres niveles, donde en cada uno debe enfrentarse a un agente impulsado por un algoritmo distinto:
+\begin{itemize}
+    \item \textbf{Nivel 1 (Búsqueda Informada $A^*$):} El agente calcula dinámicamente la ruta más corta hacia el jugador recalculando su camino en cada turno mediante la distancia de Manhattan y un costo de acción unitario.
+    \item \textbf{Nivel 2 (Búsqueda Adversarial Minimax):} El agente proyecta las decisiones futuras del jugador construyendo un árbol de juego con poda Alfa-Beta a profundidad limitada.
+    \item \textbf{Nivel 3 (Agente Lógico):} El enemigo realiza un patrullaje cíclico en una zona del tablero y evalúa percepciones sensoriales adyacentes mediante una Base de Conocimiento para inferir lógicamente la presencia del jugador y romper su patrulla para capturarlo.
+\end{itemize}
+
+Los detalles técnicos relativos a la representación del entorno, las especificaciones de cada nivel, la arquitectura de los algoritmos y la interfaz de usuario se explicarán más adelante en las secciones futuras de este documento.
+
+\section{Entorno del Videojuego (GridWorld)}
+\subsection{Descripción de la Cuadrícula y Reglas de Movimiento}
+
+El mundo del juego se modela sobre un tablero
+(GridWorld) de $10 \times 10$ casillas, cuyas coordenadas 
+están delimitadas por $1 \leq x$, $y \leq 10$, definiéndose dos puntos
+clave permanentes para todos los niveles:
+\begin{itemize}
+    \item \textbf{Posición inicial del jugador ($P$):}
+    Casilla $(1,1)$.
+
+    \item \textbf{Posición de la meta/salida ($E$):}
+    Casilla $(10,10)$.
+\end{itemize}
+
+En cada turno, tanto el jugador como el agente pueden ejecutar únicamente una de
+cuatro acciones ortogonales simples, siempre y cuando la casilla
+destino se encuentre dentro de los límites del tablero y no esté
+bloqueada por un obstáculo:
+\begin{enumerate}
+    \item \textbf{Arriba:} $(0,+1)$.
+    \item \textbf{Abajo:} $(0,-1)$.
+    \item \textbf{Izquierda:} $(-1,0)$.
+    \item \textbf{Derecha:} $(+1,0)$.
+\end{enumerate}
+
+\subsection{Configuración de los Niveles y Distribución de Muros}
+Cada nivel presenta una disposición particular de muros u
+obstáculos que restringen la navegabilidad del tablero, así como
+una posición de inicio específica para el agente enemigo ($G$):
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{escenarios_videojuego.png}
+    \caption{Escenarios del videojuego.}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{Convenciones:} \textbf{P:} jugador humano; \textbf{G:} agente perseguidor; \textbf{E:} salida; \textbf{\#}: obstáculo; \textbf{.:} celda libre.
+
+\section{Implementación de los Algoritmos por Nivel}
+\subsection{Nivel 1: Agente de Búsqueda Informada A*}
+El primer nivel implementa un agente perseguidor basado en el algoritmo de búsqueda informada $A^*$. A diferencia de un entorno estático donde la meta permanece fija, el agente recalcula su ruta óptima en cada turno para seguir la posición cambiante del jugador humano en el mapa de $10 \times 10$.
+
+\subsubsection{Representación de Estados y del Problema}
+
+\begin{itemize}
+    \item \textbf{Estado ($S$):} Se representa de manera compacta como la coordenada tupla $(x,y)$ que ocupa la entidad en el tablero, donde $1 \leq x,y \leq 10$.
+
+    \item \textbf{Estado Inicial:} Coordenada actual del agente en el turno en curso (al inicio del nivel es $(8,10)$).
+
+    \item \textbf{Prueba de Objetivo (\texttt{test\_objetivo}):} Condición que evalúa si la posición evaluada coincide con la posición actual del jugador ($S_a == S_j$).
+
+    \item \textbf{Función Sucesora (\texttt{sucesor\_fn}):} Genera los estados vecinos alcanzables evaluando las cuatro acciones ortogonales (arriba, abajo, izquierda, derecha) y filtrando mediante la función \texttt{es\_valido} aquellas casillas fuera del tablero o bloqueadas por los muros.
+\end{itemize}
+
+\subsubsection{Adaptaciones al Algoritmo Visto en Clase}
+
+\begin{enumerate}
+    \item \textbf{Replanificación dinámica turno a turno:}
+    En la teoría estándar, $A^*$ calcula una trayectoria fija desde el inicio hacia una meta estática. Dado que el jugador humano se desplaza en cada turno, el agente ejecuta el algoritmo $A^*$ en cada turno de la partida, estableciendo su posición actual como punto de inicio y la coordenada del jugador como objetivo dinámico.
+
+    \item \textbf{Extracción del paso inmediato:}
+    En lugar de ejecutar toda la trayectoria calculada por la búsqueda en grafo, la función de interfaz extrae únicamente el primer movimiento inmediato $(x,y)$ que debe dar el agente en ese turno.
+\end{enumerate}
+
+\subsubsection{Funcionamiento del Agente e Implementación}
+
+\paragraph{Función de Evaluación Heurística ($f(n) = g(n) + h(n)$).}
+El agente evalúa cada nodo $n$ combinando el costo real acumulado $g(n)$ (número de pasos desde la posición del agente) con la distancia de Manhattan $h(n)$ como heurística admisible y consistente:
+\[
+h(n) = |x-x_i| + |y-y_i|
+\]
+En el código, la heurística y la función de costo se implementan de la siguiente manera:
+
+\begin{lstlisting}
+def heuristica_manhattan(estado_actual, pos_jugador):
+    x, y = estado_actual
+    xi, yi = pos_jugador
+    return abs(x - xi) + abs(y - yi)
+
+def f_aestrella(nodo, pos_jugador):
+    g = nodo["costo_camino"]
+    h = heuristica_manhattan(nodo["estado"], pos_jugador)
+    return g + h
+\end{lstlisting}
+
+\paragraph{Frontera de Prioridad y Búsqueda en Grafo.}
+La frontera administra los nodos pendientes por explorar mediante una cola de prioridad basada en \texttt{heapq}, ordenada por el valor menor de $f(n)$. Para evitar ambigüedades cuando dos nodos poseen la misma prioridad $f(n)$, se incluye un contador consecutivo que desempata en orden FIFO:
+\begin{lstlisting}
+class FronteraPrioridad:
+    def __init__(self, f):
+        self.heap = []
+        self.f = f
+        self.contador = 0
+
+    def get(self):
+        _, _, nodo = heapq.heappop(self.heap)
+        return nodo
+
+    def put(self, nodos):
+        for nodo in nodos:
+            prioridad = self.f(nodo)
+            heapq.heappush(
+                self.heap,
+                (prioridad, self.contador, nodo)
+            )
+            self.contador += 1
+\end{lstlisting}
+
+\vspace{0.5cm}
+Un conjunto \texttt{cerrado} registra los estados visitados para evitar ciclos infinitos. Una vez alcanzado el objetivo, la función reconstruye la ruta hacia atrás y retorna el primer paso:
+\begin{lstlisting}
+def obtener_siguiente_paso_a_estrella(problema, pos_agente, pos_jugador):
+    if pos_agente == pos_jugador:
+        return pos_agente
+
+    problema_actual = problema.copy()
+    problema_actual["estado_inicial"] = pos_agente
+    problema_actual["test_objetivo"] = lambda estado: estado == pos_jugador
+
+    frontera = FronteraPrioridad(
+        lambda nodo: f_aestrella(nodo, pos_jugador)
+    )
+    nodo_meta = busqueda_grafo(problema_actual, frontera)
+
+    if nodo_meta is not None:
+        camino = []
+        while nodo_meta is not None:
+            camino.append(nodo_meta["estado"])
+            nodo_meta = nodo_meta["padre"]
+
+        camino.reverse()
+
+        if len(camino) > 1:
+            return camino[1]  # Primer paso inmediato
+
+    return pos_agente
+\end{lstlisting}
+
+\subsection{Nivel 2: Agente Adversarial Minimax con Poda Alfa-Beta}
+El segundo nivel implementa un agente inteligente que utiliza el
+algoritmo de búsqueda adversarial Minimax con Poda Alfa-Beta y Profundidad Limitada (acotada a 4 movimientos). El agente perseguidor (MAX) evalúa las posibles respuestas del jugador (MIN) en el tablero para interceptarlo antes de que alcance la salida.
+
+\subsubsection{Funciones de Validación}
+\paragraph{Verificación de posición válida.}
+La función \texttt{es\_valido(x, y, muros, ancho, alto)} comprueba que una posición $(x, y)$ se encuentre dentro de los límites del tablero ($1 \leq x \leq 10$, $1 \leq y \leq 10$) y no coincida con ninguna casilla bloqueada por muros.
+
+\paragraph{Generación de movimientos legales.}
+La función \texttt{movimientos\_validos(posicion, muros)} itera sobre las cuatro acciones posibles. Para cada una, calcula la posición resultante $(x + \Delta x,\; y + \Delta y)$ y la verifica mediante \texttt{es\_valido}. Devuelve una lista de tuplas
+$(\text{acción}, \text{posición\_resultante})$ que representan las jugadas legales disponibles desde la casilla actual.
+
+\subsubsection{Test Terminal, Evaluación Heurística y Utilidad}
+
+\subsubsection*{Condición Terminal}
+El juego termina en dos casos:
+\begin{itemize}
+    \item \textbf{Captura:} El agente (MAX) ocupa la misma casilla que el jugador (MIN).
+    \item \textbf{Escape:} El jugador (MIN) alcanza la casilla de salida $(10, 10)$.
+\end{itemize}
+
+La función \texttt{test\_terminal(estado\_juego)} retorna \texttt{True} si se cumple
+cualquiera de estas condiciones.
+
+\subsubsection*{Función Heurística de Evaluación}
+Cuando la búsqueda alcanza la profundidad límite sin llegar a un estado terminal, se utiliza una función heurística para estimar la calidad de la posición. La función \texttt{eval\_estado\_persecucion(estado\_juego)} calcula la distancia de Manhattan entre el agente y el jugador:
+$$
+d = |x_a - x_j| + |y_a - y_j|
+$$
+
+donde $(x_a, y_a)$ es la posición del agente y $(x_j, y_j)$ la del jugador. La utilidad estimada para MAX se define como:
+
+$$
+h = 100 - d
+$$
+
+A menor distancia, mayor es el valor heurístico, lo que favorece al perseguidor.
+
+\subsubsection*{Función de Utilidad Exacta}
+Para los estados terminales se asigna una utilidad numérica exacta:
+\begin{itemize}
+    \item $U = +1000$ si MAX captura a MIN.
+    \item $U = -1000$ si MIN escapa por la salida.
+    \item $U = 0$ en caso de empate o estado no terminal (por defecto).
+\end{itemize}
+
+En este entorno no existe la condición de empate; el juego solo concluye con la captura del jugador ($+1000$) o su escape en $(10,10)$ ($-1000$). Se eligen estos valores extremos porque la función heurística $h = 100 - d$ produce valores entre $82$ y $100$ (al ser $18$ la distancia Manhattan máxima en un tablero de $10 \times 10$). Usar $\pm 1000$ garantiza que cualquier estado terminal real domine de forma absoluta sobre cualquier estimación intermedia.
+
+\subsubsection{Recursión Minimax con Poda Alfa-Beta y Profundidad Limitada}
+El núcleo del algoritmo consta de tres funciones recursivas que alternan entre los turnos de MAX y MIN, aplicando las reglas de poda para reducir el espacio de búsqueda.
+
+\subsubsection*{Nodo MAX: \texttt{max\_valor\_ab}}
+Esta función calcula el valor máximo que el agente perseguidor puede asegurar. Su lógica es:
+\begin{enumerate}
+    \item Si el estado es terminal, retorna la utilidad exacta.
+    \item Si la profundidad es cero, retorna la evaluación heurística.
+    \item Inicializa $v = -\infty$.
+    \item Para cada movimiento legal del agente:
+    \begin{itemize}
+        \item Genera el nuevo estado.
+        \item Recursivamente llama a \texttt{min\_valor\_ab} con profundidad $-1$.
+        \item Actualiza $v = \max(v, \text{resultado})$.
+        \item \textbf{Poda Beta:} Si $v \geq \beta$, retorna $v$ inmediatamente.
+        \item Actualiza $\alpha = \max(\alpha, v)$.
+    \end{itemize}
+    \item Retorna $v$.
+\end{enumerate}
+
+\subsubsection*{Nodo MIN: \texttt{min\_valor\_ab}}
+Simétrica a la anterior, pero desde la perspectiva del jugador humano que intenta escapar:
+\begin{enumerate}
+    \item Si el estado es terminal, retorna la utilidad exacta.
+    \item Si la profundidad es cero, retorna la evaluación heurística.
+    \item Inicializa $v = +\infty$.
+    \item Para cada movimiento legal del jugador:
+    \begin{itemize}
+        \item Genera el nuevo estado.
+        \item Recursivamente llama a \texttt{max\_valor\_ab} con profundidad $-1$.
+        \item Actualiza $v = \min(v, \text{resultado})$.
+        \item \textbf{Poda Alfa:} Si $v \leq \alpha$, retorna $v$ inmediatamente.
+        \item Actualiza $\beta = \min(\beta, v)$.
+    \end{itemize}
+    \item Retorna $v$.
+\end{enumerate}
+
+\subsubsection*{Función de Decisión: \texttt{decision\_alfa\_beta\_lim}}
+Esta función orquesta la búsqueda desde el estado raíz:
+\begin{enumerate}
+    \item Inicializa $\alpha = -\infty$, $\beta = +\infty$ y \texttt{mejor\_valor} $= -\infty$.
+    \item Itera sobre los movimientos legales del agente en el estado actual.
+    \item Para cada sucesor, llama a \texttt{min\_valor\_ab} con profundidad
+        $profundidad_{max} - 1$.
+    \item Si el valor obtenido supera \texttt{mejor\_valor}, actualiza el mejor
+        movimiento candidato.
+    \item Actualiza $\alpha = \max(\alpha, \text{mejor\_valor})$ para permitir
+        podas en las ramas siguientes.
+    \item Retorna la posición del mejor movimiento encontrado.
+\end{enumerate}
+
+\subsubsection{Función Principal de Interfaz}
+La función \texttt{obtener\_movimiento\_minimax(estado\_juego, problema, profundidad\_max=4)} actúa como la interfaz con el entorno del videojuego. Su comportamiento es:
+\begin{itemize}
+    \item Si el agente ya está en la misma casilla que el jugador (captura
+        ocurrida), permanece en su lugar.
+    \item En caso contrario, invoca \texttt{decision\_alfa\_beta\_lim} con la
+        profundidad máxima configurada (por defecto 4) y retorna la siguiente
+        posición que debe ocupar el agente.
+\end{itemize}
+
+\subsubsection{Fragmentos del Código Fuente}
+A continuación se presentan fragmentos del código implementado en Python:
+
+
+\subsubsection*{Condición Terminal y Evaluación Heurística}
+
+\begin{lstlisting}
+def test_terminal(estado_juego):
+    pos_agente = estado_juego["pos_agente"]
+    pos_jugador = estado_juego["pos_jugador"]
+    return (pos_agente == pos_jugador) or (pos_jugador == (10, 10))
+
+def utilidad(estado_juego):
+    if estado_juego["pos_agente"] == estado_juego["pos_jugador"]:
+        return 1000
+    elif estado_juego["pos_jugador"] == (10, 10):
+        return -1000
+    return 0
+
+def eval_estado_persecucion(estado_juego):
+    if test_terminal(estado_juego):
+        return utilidad(estado_juego)
+    x_a, y_a = estado_juego["pos_agente"]
+    x_j, y_j = estado_juego["pos_jugador"]
+    distancia = abs(x_a - x_j) + abs(y_a - y_j)
+    return 100 - distancia
+\end{lstlisting}
+
+\subsubsection*{Recursión Max con Poda Alfa-Beta (\texttt{max\_valor\_ab})}
+
+\begin{lstlisting}
+def max_valor_ab(estado_juego, alfa, beta, profundidad, problema):
+    if test_terminal(estado_juego):
+        return utilidad(estado_juego)
+    if profundidad == 0:
+        return eval_estado_persecucion(estado_juego)
+
+    v = -float('inf')
+    muros = problema.get("muros", set())
+
+    for accion, pos_sucesor in movimientos_validos(estado_juego["pos_agente"], muros):
+        nuevo_estado = {
+            "pos_agente": pos_sucesor,
+            "pos_jugador": estado_juego["pos_jugador"]
+        }
+        v = max(v, min_valor_ab(nuevo_estado, alfa, beta, profundidad - 1, problema))
+
+        if v >= beta:
+            return v  # Poda Beta
+        alfa = max(alfa, v)
+
+    return v
+\end{lstlisting}
+
+\subsubsection*{Función de Decisión e Interfaz del Nivel 2}
+
+\begin{lstlisting}
+def decision_alfa_beta_lim(estado_juego, problema, profundidad_max=4):
+    alfa, beta = -float('inf'), float('inf')
+    mejor_valor = -float('inf')
+    mejor_movimiento = estado_juego["pos_agente"]
+    muros = problema.get("muros", set())
+
+    for accion, pos_sucesor in movimientos_validos(estado_juego["pos_agente"], muros):
+        nuevo_estado = {
+            "pos_agente": pos_sucesor,
+            "pos_jugador": estado_juego["pos_jugador"]
+        }
+        v = min_valor_ab(nuevo_estado, alfa, beta, profundidad_max - 1, problema)
+
+        if v > mejor_valor:
+            mejor_valor = v
+            mejor_movimiento = pos_sucesor
+        alfa = max(alfa, mejor_valor)
+
+    return mejor_movimiento
+
+def obtener_movimiento_minimax(estado_juego, problema, profundidad_max=4):
+    if estado_juego["pos_agente"] == estado_juego["pos_jugador"]:
+        return estado_juego["pos_agente"]
+    return decision_alfa_beta_lim(estado_juego, problema, profundidad_max)
+\end{lstlisting}
+
+\subsection{Nivel 3: Agente Lógico Basado en Conocimiento}
+El tercer y último nivel implementa un Agente Basado en Conocimiento que opera mediante Lógica Proposicional y comprobación de modelos por tablas de verdad. A diferencia de los niveles anteriores, este enemigo actúa como un guardián que realiza un patrullaje cíclico en una zona específica del laberinto e interrumpe su rutina únicamente cuando sus percepciones sensoriales le permiten deducir que el jugador se encuentra a su alcance para capturarlo.
+
+\subsubsection{Representación de Estados y del Problema}
+
+\begin{itemize}
+    \item \textbf{Estado ($S$):} A diferencia de los niveles 1 y 2, el estado del agente no se reduce a una coordenada o a un árbol de movimientos, sino que incluye su posición actual $(x_a,y_a)$, el índice del ciclo de patrullaje y una Base de Conocimiento ($BC$) formada por sentencias de lógica proposicional.
+
+    \item \textbf{Símbolos Proposicionales ($J_{x,y}$):} Se define una variable proposicional booleana $J_{x,y}$ para cada casilla adyacente alcanzable, la cual representa la proposición: ``El jugador se encuentra en la coordenada $(x,y)$''.
+
+    \item \textbf{Percepción Sensorial:} En cada turno, los sensores del guardián escanean únicamente las casillas vecinas transitables $(x \pm 1,y)$ y $(x,y \pm 1)$ no bloqueadas por muros, devolviendo una lectura booleana \texttt{True} o \texttt{False} para cada una.
+
+    \item \textbf{Inferencia y Deducción ($BC \models \alpha$):} La prueba de decisión se realiza mediante el algoritmo de comprobación de modelos \texttt{comprobar\_tv}. El agente evalúa si la Base de Conocimiento implica lógicamente la hipótesis $\alpha = J_{x,y}$ (es decir, si en todos los modelos donde la $BC$ es verdadera, el jugador está en $(x,y)$).
+\end{itemize}
+
+\subsubsection{Adaptaciones al Algoritmo Visto en Clase}
+
+El modelo de agente lógico se adaptó a la dinámica del laberinto mediante dos modificaciones clave respecto a los ejemplos clásicos del curso, como el mundo de las Minas de Moria:
+
+\begin{enumerate}
+    \item \textbf{Patrullaje Cíclico por Defecto:}
+    En lugar de explorar todo el mapa construyendo un mapa global de casillas seguras, el guardián sigue una ruta fija circular de 4 casillas en la esquina del laberinto:
+    \[
+    [(8,9), (9,9), (9,8), (8,8)]
+    \]
+    Mientras la $BC$ no deduzca la presencia del jugador, el agente se limita a avanzar de forma rutinaria al siguiente punto de la patrulla.
+
+    \item \textbf{Ruptura Condicional de Ruta por Inferencia Local:}
+    En cada paso, el agente construye una $BC$ temporal enfocada en su entorno inmediato. Si la consulta $BC \models J_{x,y}$ resulta exitosa para alguna casilla adyacente, el agente rompe de inmediato su ciclo de patrullaje y se desplaza directamente a esa coordenada para ejecutar la captura.
+\end{enumerate}
+
+\subsubsection{Funcionamiento del Agente e Implementación}
+
+\subsubsection*{Motor de Inferencia Lógica (TELL y ASK)}
+
+El motor de inferencia proposicional implementa la operación \texttt{TELL} a través de la función \texttt{decir}, incorporando los hechos captados por los sensores mediante conjunción lógica ($\wedge$). La operación \texttt{ASK} se realiza mediante la función recursiva \texttt{comprobar\_tv} (comprobación de tablas de verdad), la cual explora exhaustivamente la asignación de valores de verdad a los símbolos proposicionales:
+
+\begin{lstlisting}
+# Operacion TELL: Incorpora un nuevo hecho a la BC mediante conjuncion (AND)
+def decir(BC, sentencia):
+    return lambda m: BC(m) and sentencia(m)
+
+# Algoritmo de comprobacion de modelos mediante tablas de verdad (TT-CHECK-ALL)
+def comprobar_tv(BC, alfa, simbolos, modelo):
+    if len(simbolos) == 0:
+        if BC(modelo):
+            return alfa(modelo)
+        else:
+            return True  # Si la BC es falsa en el modelo, no invalida la implicacion
+
+    p = simbolos[0]
+    resto = simbolos[1:]
+    return (
+        comprobar_tv(BC, alfa, resto, extender(p, True, modelo))
+        and
+        comprobar_tv(BC, alfa, resto, extender(p, False, modelo))
+    )
+\end{lstlisting}
+
+\subsubsection*{Inferencia de Captura (\texttt{inferir\_movimiento\_captura})}
+
+En cada turno, la función \texttt{inferir\_movimiento\_captura} lee las casillas adyacentes detectadas por los sensores, inicializa la $BC$ en \texttt{True} y agrega los hechos observados. Posteriormente, genera la hipótesis $\alpha$ para cada celda y llama a \texttt{comprobar\_tv} para verificar la consecuencia lógica:
+
+\begin{lstlisting}
+def inferir_movimiento_captura(pos_agente, sensores, muros=None):
+    adyacentes = casillas_adyacentes(pos_agente, muros=muros)
+    detectadas = [c for c in adyacentes if c in sensores]
+
+    if not detectadas:
+        return None
+
+    BC = lambda m: True
+
+    # 1. TELL: Construccion de la BC con los hechos de los sensores
+    for celda in detectadas:
+        valor_sensor = sensores[celda]
+        BC = decir(
+            BC,
+            lambda m, c=celda, val=valor_sensor: m[f"J_{c[0]}_{c[1]}"] == val
+        )
+
+    simbolos = [f"J_{c[0]}_{c[1]}" for c in detectadas]
+
+    # 2. ASK: Demostracion logica de la presencia del jugador (BC |= alfa)
+    for celda in detectadas:
+        alfa = lambda m, c=celda: m[f"J_{c[0]}_{c[1]}"] == True
+        if comprobar_tv(BC, alfa, simbolos, {}):
+            return celda
+
+    return None
+\end{lstlisting}
+
+\subsubsection*{Rutina de Patrullaje y Decisión (\texttt{turno\_agente\_nivel3})}
+
+Finalmente, la función principal del nivel recibe el estado actual del guardián y decide su movimiento. Si la inferencia lógica devuelve una coordenada de captura (\texttt{movimiento\_captura is not None}), el agente abandona la patrulla y avanza hacia el jugador; en caso contrario, calcula el siguiente índice de la ruta cíclica:
+
+\begin{lstlisting}
+def turno_agente_nivel3(pos_agente, idx_patrulla, pos_jugador, muros=None):
+    adyacentes = casillas_adyacentes(pos_agente, muros=muros)
+    sensores = {c: (c == pos_jugador) for c in adyacentes}
+
+    # Proceso de inferencia logica basada en conocimiento
+    movimiento_captura = inferir_movimiento_captura(pos_agente, sensores, muros)
+
+    # Si la BC demuestra la ubicacion del jugador, rompe la patrulla y lo captura
+    if movimiento_captura is not None:
+        return movimiento_captura, idx_patrulla
+
+    # Si no se detecta al jugador, continua el ciclo de patrullaje 2x2
+    siguiente_idx = (idx_patrulla + 1) % len(RUTA_PATRULLA)
+    siguiente_pos = RUTA_PATRULLA[siguiente_idx]
+
+    return siguiente_pos, siguiente_idx
+\end{lstlisting}
+
+
+\section{Interfaz Gráfica e Integración (\texttt{escape\_laberinto.py})}
+
+La interfaz gráfica del videojuego fue desarrollada utilizando la biblioteca \textbf{Pygame}. Su propósito principal es integrar la lógica interna de los algoritmos explicados anteriormente y gestionar de forma fluida el renderizado del tablero, el control del teclado por turnos, las transiciones entre niveles y la experiencia de usuario. \\
+
+\textbf{NOTA: } Para el desarrollo del código correspondiente a la interfaz gráfica se contó con el apoyo de herramientas de Inteligencia Artificial Generativa. En el entregable final de este proyecto se adjuntará el formato declarativo de uso de IA correspondiente.
+
+\subsection{Arquitectura de la Interfaz y Control por Turnos}
+
+La clase \texttt{Laberinto} administra el ciclo de vida de la aplicación. El entorno visual traduce el plano cartesiano discreto $10 \times 10$ a coordenadas de pantalla en píxeles mediante la función \texttt{\_px(x, y)}. \\
+
+El flujo de juego funciona estrictamente por turnos intercalados:
+
+\begin{enumerate}
+    \item El usuario presiona una tecla de movimiento (W/A/S/D o Flechas).
+    \item La función \texttt{mover\_jugador} valida que la celda destino no sea un muro y actualiza la posición del jugador.
+    \item Inmediatamente después, se invoca a \texttt{\_mover\_agente()}, la cual consulta al algoritmo de IA activo para ejecutar la respuesta del enemigo.
+    \item Se redibuja el tablero y se verifican las condiciones de victoria o captura.
+\end{enumerate}
+
+\subsection{Integración de los Módulos de IA y Transición de Niveles}
+
+La integración entre la interfaz y los tres algoritmos se realiza mediante la importación modular de las funciones principales de cada nivel (\texttt{obtener\_siguiente\_paso\_a\_estrella}, \texttt{obtener\_movimiento\_minimax} y \texttt{turno\_agente\_nivel3}):
+
+\subsubsection*{Invocación Dinámica de Algoritmos (\texttt{\_mover\_agente})}
+
+El método \texttt{\_mover\_agente} actúa como el administrador central. Dependiendo del valor del atributo \texttt{self.nivel}, empaqueta el estado actual del juego en una estructura genérica \texttt{problema} y delega la decisión al módulo correspondiente:
+
+\begin{lstlisting}
+# Invocacion delegada a los modulos de IA segun el nivel activo
+def _mover_agente(self):
+    problema = {
+        "ancho": ANCHO, "alto": ALTO, "muros": self.muros,
+        "funcion_sucesora": lambda e: sucesor_fn(e, self.muros),
+        "costo_accion": lambda e, a, es: 1
+    }
+
+    # Nivel 1: Llamada a Busqueda Informada A*
+    if self.nivel == 1:
+        self.pos_agente = obtener_siguiente_paso_a_estrella(
+            problema, self.pos_agente, self.pos_jugador
+        )
+
+    # Nivel 2: Llamada a Busqueda Adversarial Minimax con Poda Alfa-Beta
+    elif self.nivel == 2:
+        estado = {"pos_agente": self.pos_agente, "pos_jugador": self.pos_jugador}
+        self.pos_agente = obtener_movimiento_minimax(
+            estado, problema, profundidad_max=4
+        )
+
+    # Nivel 3: Llamada al Agente Logico por Base de Conocimiento
+    elif self.nivel == 3:
+        self.pos_agente, self.idx_patrulla = turno_agente_nivel3(
+            self.pos_agente, self.idx_patrulla, self.pos_jugador, self.muros
+        )
+\end{lstlisting}
+
+\subsubsection*{Transición Automática de Niveles}
+
+Cuando el jugador alcanza la casilla de meta \texttt{META = (10, 10)}, la función \texttt{mover \_jugador} evalúa si restan niveles por completar. Si \texttt{self.nivel < 3}, despliega la notificación de nivel superado, incrementa el contador de nivel y reinicia las posiciones cargando los muros del siguiente nivel sin cerrar la ventana:
+
+\begin{lstlisting}
+# Avance consecutivo de nivel al alcanzar la salida (10, 10)
+if self.pos_jugador == META:
+    self.dibujar()
+    self.jugando = False
+    if self.nivel < 3:
+        self._mostrar_nivel_superado()
+        self.nivel += 1
+        self.iniciar_nivel()
+    else:
+        self._pantalla_victoria_loop()
+    return
+\end{lstlisting}
+
+\subsection{Componentes Visuales y Experiencia de Usuario}
+Además del control de los niveles, la interfaz incorpora varios componentes adicionales para mejorar la jugabilidad:
+
+\begin{enumerate}
+    \item \textbf{Menú de Pausa (\texttt{menu\_pausa}):} Al presionar la tecla \texttt{ESC} en partida, el juego congela el avance del tiempo y renderiza una capa oscura semitransparente (\texttt{overlay}) con opciones para continuar, reiniciar nivel, volver al inicio o salir.
+
+    \item \textbf{Panel HUD e Información en Tiempo Real:} En la parte inferior de la ventana se renderiza una barra con el nivel activo, el contador acumulado de movimientos del jugador y el cronómetro continuo en formato \texttt{MM:SS} (descontando el tiempo transcurrido en pausa).
+
+    \item \textbf{Retardo Visual tras Captura (\texttt{\_capturado}):} Para evitar cambios bruscos de pantalla al perder, se implementa la función \texttt{\_capturado()}, la cual pinta la casilla de colisión en color morado y aplica una pausa forzada de \texttt{400 ms} (\texttt{pygame.time.wait(400)}) para que el jugador aprecie visualmente el momento exacto en que fue alcanzado.
+
+    \item \textbf{Almacenamiento de Récord de Tiempo (\texttt{record.txt}):} Al superar los tres niveles, la interfaz calcula la marca final obtenida y la compara con el valor guardado en \texttt{record.txt}, actualizándolo automáticamente si se logra un nuevo mejor tiempo.
+\end{enumerate}
+
+\section{Instrucciones de Ejecución}
+En esta sección se presentan los requerimientos básicos del sistema y los pasos necesarios para ejecutar el videojuego. Considerando que en la entrega final se adjunta la carpeta \texttt{src/}, todos los comandos descritos a continuación se deben ejecutar desde la línea de comandos estando posicionados dentro de dicha carpeta.
+
+\subsection{Requisitos Previos e Instalación}
+\begin{enumerate}
+    \item \textbf{Python:} Asegurarse de tener instalado Python 3.10 (o superior) en el sistema.
+    \item \textbf{Pygame:} Tener instalada la biblioteca Pygame. En caso de no contar con ella, se puede instalar ejecutando:
+    \vspace{0.5cm}
+    \begin{lstlisting}[language=bash]
+pip install pygame
+    \end{lstlisting}
+\end{enumerate}
+
+\subsection{Instrucciones de Ejecución}
+Para iniciar la interfaz gráfica del videojuego con los tres niveles integrados, ejecutar:
+\vspace{0.5cm}
+\begin{lstlisting}[language=bash]
+python escape_laberinto.py
+\end{lstlisting}
+
+\vspace{0.5cm}
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{ejecucion_python.png}
+    \caption{Evidencia de ejecución en Python.}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{NOTA 1:} Dentro de la subcarpeta \texttt{src/niveles/} se incluye el programa \texttt{videojuego.py}, el cual cuenta con una interfaz simple que se utilizó en la construcción y verificación de cada nivel antes de migrar a la interfaz gráfica. \\
+
+\textbf{NOTA 2:} Para consultar la estructura completa del repositorio, el historial de cambios, los cuadernos de trabajo y el proyecto íntegramente documentado, se comparte el enlace al repositorio público de GitHub: \\
+
+\url{https://github.com/Crobvv/Proyecto_final_IA.git}
+
+\section{Evidencias de Ejecución}
+En esta sección se presentan las capturas de pantalla que muestran el funcionamiento del videojuego en cada uno de sus tres niveles.
+
+\subsection{Evidencia del Nivel 1}
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{evidencia_nivel1.png}
+    \caption{Evidencia de ejecución del Nivel 1.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Evidencia del Nivel 2}
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{evidencia_nivel2.png}
+    \caption{Evidencia de ejecución del Nivel 2.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Evidencia del Nivel 3}
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{evidencia_nivel3.png}
+    \caption{Evidencia de ejecución del Nivel 3.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Video de Demostración Completa}
+Para observar la ejecución continua del programa, la transición entre niveles, el menú de pausa y las animaciones de captura en video, se puede acceder al siguiente enlace de Google Drive: \\
+
+\url{https://drive.google.com/drive/folders/1SCTq6fe03hJubcqPirJZDfnwH-Xh85rs?usp=sharing}
+   
+
+\section{Conclusiones}
+El desarrollo de este proyecto permitió aplicar de manera práctica tres de los agentes más importantes visto en la materia dentro de un entorno de juego interactivo por turnos. La integración gráfica en Pygame facilitó observar de forma visual cómo el agente adapta sus decisiones en tiempo real ante los movimientos del usuario, logrando una experiencia fluida y entretenida. \\
+
+De los tres algoritmos implementados, el agente lógico basado en conocimiento representó el mayor desafío, ya que adaptar el motor de inferencia proposicional y verificar su correcto funcionamiento mediante tablas de verdad exigió realizar pruebas adicionales para garantizar que el guardián sale de su ciclo de patrullaje para perseguir al jugador debido al tamaño de su zona de patrullaje, sin caer en inconsistencias.
+\begin{thebibliography}{00}
+
+    \bibitem{python}
+    Python Software Foundation, ``Python Language Reference, version 3.12.'' [En línea]. Disponible en: \url{https://www.python.org/}
+    
+    \bibitem{pygame}
+    Pygame Developers, ``Pygame Documentation.'' [En línea]. Disponible en: \url{https://www.pygame.org/docs/}
+    
+    \bibitem{b2}
+    Facultad de Ingeniería, UNAM,
+    ``Actividad: Búsqueda no informada,
+    \textit{Cuaderno de trabajo de Inteligencia Artificial}'',
+    archivo \texttt{02\_busqueda\_no\_informada.ipynb}, semestre 2027-2.
+    Disponible en: \url{https://github.com/Crobvv/Proyecto_final_IA/tree/main/Escape-del-laberinto/material_apoyo/notebooks}
+    
+    \bibitem{b3}
+    Facultad de Ingeniería, UNAM,
+    ``Actividad: Búsqueda informada,
+    \textit{Cuaderno de trabajo de Inteligencia Artificial}'',
+    archivo \texttt{03\_busqueda\_informada.ipynb}, semestre 2027-2.
+    Disponible en: \url{https://github.com/Crobvv/Proyecto_final_IA/tree/main/Escape-del-laberinto/material_apoyo/notebooks}
+    
+    \bibitem{b4}
+    Facultad de Ingeniería, UNAM,
+    ``Actividad: Búsqueda adversarial, 
+    \textit{Cuaderno de trabajo de Inteligencia Artificial}'',
+    archivo \texttt{04\_busqueda\_adversarial.ipynb}, semestre 2027-2.
+    Disponible en: \url{https://github.com/Crobvv/Proyecto_final_IA/tree/main/Escape-del-laberinto/material_apoyo/notebooks}
+    
+    \bibitem{b5}
+    Facultad de Ingeniería, UNAM,
+    ``Actividad: Agentes lógicos, 
+    \textit{Cuaderno de trabajo de Inteligencia Artificial}'',
+    archivo \texttt{05\_agentes\_logicos.ipynb}, semestre 2027-2.
+    Disponible en: \url{https://github.com/Crobvv/Proyecto_final_IA/tree/main/Escape-del-laberinto/material_apoyo/notebooks}
+
+    \bibitem{b6}
+    Google, ``Gemini: Tu asistente de IA de Google,''
+    [En línea]. Disponible en: \url{https://gemini.google.com/}.
+    [Accedido: 29-nov-2026].
+
+\end{thebibliography}
+
+\end{document}
