@@ -498,6 +498,17 @@ class Laberinto:
             self.tiempo_pausa = 0
             self.iniciar_nivel()
 
+        elif res == "menu":
+            self.nivel = 1
+            self.movimientos = 0
+            self.tiempo_inicio = 0
+            self.tiempo_pausa = 0
+
+            self.pantalla_inicio()
+
+            self.tiempo_inicio = time.time()
+            self.iniciar_nivel()
+
     # Muestra la notificacion de nivel superado indicando la IA vencida
     def _mostrar_nivel_superado(self):
         self.screen.fill(COLORES["fondo"])

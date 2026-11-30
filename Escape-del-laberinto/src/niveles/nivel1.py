@@ -153,9 +153,6 @@ def busqueda_grafo(problema, frontera):
 
 # Ejecuta A* dinámicamente según la posición del jugador y retorna la coordenada del primer de movimiento
 def obtener_siguiente_paso_a_estrella(problema, pos_agente, pos_jugador):
-    """
-    Ejecuta A* con la posición del jugador como meta y retorna la coordenada (x, y) del primer movimiento del agente.
-    """
     if pos_agente == pos_jugador:
         return pos_agente
 
